@@ -32,7 +32,7 @@ fetch('./annunci.json').then((response) => response.json()).then((data) => {
 
         //       });
 
-        // set(): classe che reestituisce, partendo da un array, un nuovo oggetto di tipo set il quale contiene solo valori univoci
+        // set(): classe che restituisce, partendo da un array, un nuovo oggetto di tipo set il quale contiene solo valori univoci
         // Array.from(): mi permette di convertire un array-like in un array 
 
         let uniqueCategories = Array.from(new Set(categories));
@@ -83,24 +83,26 @@ fetch('./annunci.json').then((response) => response.json()).then((data) => {
 
     showCards(data);
 
-    function filterByCategory(categoria) {
+    let radioButtons = document.querySelectorAll('.form-check-input');
+
+    function filterByCategory(array) {
         // In questa funzione ho bisogno di ottenere un nuovo array partendo da data e gli elementi del nuovo array dovranno soddisfare le condizioni per la quale la loro category sia uguale alla categoria che stiamo passando all funzione
+        let categoria = Array.from(radioButtons).find((bottone) => bottone.checked).id;
+
         if (categoria != 'All') {
-            let filtered = data.filter((annuncio) => annuncio.category == categoria);
-            showCards(filtered);
+            let filtered = array.filter((annuncio) => annuncio.category == categoria);
+            return filtered;
         } else {
-            showCards(data);
+            return array;
         }
 
 
     }
 
 
-    let radioButtons = document.querySelectorAll('.form-check-input');
-
     radioButtons.forEach((button) => {
         button.addEventListener('click', () => {
-            filterByCategory(button.id);
+            globalFilter();
 
         });
     });
@@ -122,34 +124,38 @@ fetch('./annunci.json').then((response) => response.json()).then((data) => {
 
     setPriceInput();
 
-    function filterByPrice() {
-        let filtered = data.filter((annuncio) => +annuncio.price <= priceInput.value);
-        showCards(filtered);
+    function filterByPrice(array) {
+        let filtered = array.filter((annuncio) => +annuncio.price <= priceInput.value);
+        return filtered;
 
     }
 
     priceInput.addEventListener('input', () => {
         priceValue.innerHTML = priceInput.value;
-        filterByPrice();
+        globalFilter();
     });
 
     let wordInput = document.querySelector('#wordInput');
-    function filterByWord(parola) {
-        let filterd = data.filter((annuncio) => annuncio.name.toLowerCase().includes(parola.toLowerCase()));
-        showCards(filterd);
+    function filterByWord(array) {
+        let filtered = array.filter((annuncio) => annuncio.name.toLowerCase().includes(wordInput.value.toLowerCase()));
+        return filtered;
 
     }
 
     wordInput.addEventListener('input', () => {
-        filterByWord(wordInput.value);
+        globalFilter();
     });
 
+    // quello di cui abbiamo bisogno è che ad ogni evento scattino tutte e tre le funzioni di filtro ma ne siano applicate a tutte sull'array data, ma che siano concentrate ad ogni filtro della funzione precedente.
 
+    function globalFilter() {
+        let filteredByCategory = filterByCategory(data);
+        let filteredByPrice = filterByPrice(filteredByCategory);
+        let filteredByWord = filterByWord(filteredByPrice);
 
+        showCards(filteredByWord);
 
-
-
-
+    }
 
 });
 
